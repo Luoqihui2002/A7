@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Week 8 随堂 Vibe 实验报告</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Reset */
+body { margin: 0; padding: 0; font-family: 'Noto Serif SC', Georgia, serif; color: #333; line-height: 1.7; }
+
+/* Page setup */
+@page { size: A4; margin: 2.5cm 2cm; @top-center { content: string(doctitle); font-size: 9pt; color: #666; } @bottom-center { content: counter(page); font-size: 9pt; color: #666; } }
+@page :first { margin: 0; @top-center { content: none; } @bottom-center { content: none; } }
+@page cover { @top-center { content: none; } @bottom-center { content: none; } }
+@page toc { @top-center { content: none; } @bottom-center { content: none; } }
+
+body { string-set: doctitle ""; }
+h1 { string-set: doctitle content(); }
+
+/* Cover */
+.cover {
+  width: 210mm; height: 297mm; margin: 0; position: relative; overflow: hidden;
+  page: cover; page-break-after: always;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+.cover::before {
+  content: ''; position: absolute; top: -60px; right: -60px; width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
+}
+.cover::after {
+  content: ''; position: absolute; bottom: -40px; left: -40px; width: 250px; height: 250px;
+  background: radial-gradient(circle, rgba(34,197,94,0.06) 0%, transparent 70%);
+}
+.cover-deco-1 {
+  position: absolute; top: 40px; left: 40px; width: 80px; height: 4px; background: #3b82f6; border-radius: 2px;
+}
+.cover-deco-2 {
+  position: absolute; top: 56px; left: 40px; width: 40px; height: 4px; background: #22c55e; border-radius: 2px;
+}
+.cover-deco-3 {
+  position: absolute; bottom: 60px; right: 60px; width: 120px; height: 120px;
+  border: 2px solid rgba(59,130,246,0.15); border-radius: 8px; transform: rotate(12deg);
+}
+.cover-deco-4 {
+  position: absolute; bottom: 100px; right: 100px; width: 80px; height: 80px;
+  border: 2px solid rgba(34,197,94,0.12); border-radius: 50%;
+}
+.cover-content {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  text-align: center; width: 75%;
+}
+.cover-title {
+  font-size: 26pt; font-weight: 700; color: #1e293b; margin-bottom: 0.8cm; letter-spacing: 1px;
+}
+.cover-subtitle {
+  font-size: 14pt; color: #475569; margin-bottom: 2.5cm; font-weight: 400;
+}
+.cover-meta {
+  font-size: 12pt; color: #334155; line-height: 2.2;
+}
+.cover-meta p { margin: 0; }
+
+/* TOC */
+.toc-page { page: toc; page-break-after: always; padding-top: 2cm; }
+.toc-title { font-size: 18pt; font-weight: 700; color: #1e293b; margin-bottom: 1cm; text-align: center; }
+.toc { list-style: none; padding: 0; margin: 0; }
+.toc li { margin-bottom: 0.6em; font-size: 11pt; }
+.toc a { color: #333; text-decoration: none; display: block; }
+.toc a::after { content: leader('.') target-counter(attr(href url), page); }
+.toc-h1 { font-weight: 600; }
+.toc-h2 { padding-left: 1.5em; }
+
+/* Content */
+.content { page-break-before: always; }
+h1 { font-size: 20pt; font-weight: 700; color: #1e293b; margin-top: 1.5cm; margin-bottom: 0.6cm; page-break-after: avoid; }
+h2 { font-size: 14pt; font-weight: 600; color: #334155; margin-top: 1cm; margin-bottom: 0.4cm; page-break-after: avoid; }
+h3 { font-size: 12pt; font-weight: 600; color: #475569; margin-top: 0.8cm; margin-bottom: 0.3cm; }
+p { margin: 0.4cm 0; text-align: justify; text-align-last: left; font-size: 11pt; }
+
+/* Figures */
+figure { margin: 1cm 0; page-break-inside: avoid; text-align: center; }
+figure img { max-width: 90%; max-height: 45vh; height: auto; border: 1px solid #e2e8f0; border-radius: 4px; }
+figcaption { font-size: 10pt; color: #475569; margin-top: 0.4cm; text-align: center; }
+figcaption::before { content: attr(data-label) "  "; font-weight: 600; }
+
+/* Tables */
+table { width: 100%; max-width: 100%; border-collapse: collapse; margin: 0.8cm 0; font-size: 10pt; page-break-inside: avoid; }
+caption { font-size: 10pt; color: #475569; margin-bottom: 0.3cm; text-align: left; font-weight: 600; }
+caption::before { content: attr(data-label) "  "; }
+thead { border-top: 2px solid #333; border-bottom: 1px solid #333; }
+tbody { border-bottom: 2px solid #333; }
+th, td { padding: 0.4cm 0.3cm; text-align: left; }
+th { font-weight: 600; background: #f8fafc; }
+tr { page-break-inside: avoid; }
+
+/* Code */
+code { font-family: 'Courier New', monospace; font-size: 10pt; background: #f5f5f5; padding: 0.1cm 0.2cm; border-radius: 3px; }
+pre { background: #f8fafc; padding: 0.6cm; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 9.5pt; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word; max-width: 100%; }
+
+/* Info box */
+.info-box { border-left: 3px solid #3b82f6; background: #f0f7ff; padding: 0.5cm 0.8cm; margin: 0.6cm 0; border-radius: 0 4px 4px 0; }
+.info-box-title { font-weight: 600; color: #1e40af; margin-bottom: 0.2cm; }
+
+/* Prevent overflow */
+pre, table, figure, img, svg, blockquote { max-width: 100%; box-sizing: border-box; }
+a { word-break: break-all; color: #2563eb; }
+
+/* Lists */
+ul, ol { margin: 0.4cm 0; padding-left: 1.2cm; font-size: 11pt; }
+li { margin-bottom: 0.2cm; }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <div class="cover-deco-1"></div>
+  <div class="cover-deco-2"></div>
+  <div class="cover-deco-3"></div>
+  <div class="cover-deco-4"></div>
+  <div class="cover-content">
+    <div class="cover-title">信息抽取与知识图谱构建系统</div>
+    <div class="cover-subtitle">Week 8 随堂 Vibe 实验报告<br>命名实体识别 (NER)、关系抽取 (RE) 与交互式图谱可视化</div>
+    <div class="cover-meta">
+      <p><strong>课程：</strong>自然语言处理 / 信息抽取技术</p>
+      <p><strong>实验日期：</strong>2026 年 5 月 6 日</p>
+      <p><strong>所用工具：</strong>React + TypeScript + vis-network + Tailwind CSS + shadcn/ui</p>
+      <p><strong>辅助 LLM：</strong>Kimi (Moonshot AI)</p>
+    </div>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc-page">
+  <div class="toc-title">目 录</div>
+  <ul class="toc">
+    <li class="toc-h1"><a href="#sec1">1. 实验背景与目的</a></li>
+    <li class="toc-h1"><a href="#sec2">2. 系统架构与技术栈</a></li>
+    <li class="toc-h1"><a href="#sec3">3. 模块一：命名实体识别与 BIO 标注</a></li>
+    <li class="toc-h2"><a href="#sec3-1">3.1 功能说明</a></li>
+    <li class="toc-h2"><a href="#sec3-2">3.2 实验截图与观察</a></li>
+    <li class="toc-h2"><a href="#sec3-3">3.3 嵌套实体思考</a></li>
+    <li class="toc-h1"><a href="#sec4">4. 模块二：实体关系抽取</a></li>
+    <li class="toc-h2"><a href="#sec4-1">4.1 功能说明</a></li>
+    <li class="toc-h2"><a href="#sec4-2">4.2 实验截图与观察</a></li>
+    <li class="toc-h1"><a href="#sec5">5. 模块三：知识图谱交互可视化</a></li>
+    <li class="toc-h2"><a href="#sec5-1">5.1 功能说明</a></li>
+    <li class="toc-h2"><a href="#sec5-2">5.2 实验截图与观察</a></li>
+    <li class="toc-h1"><a href="#sec6">6. 核心 Python 代码说明</a></li>
+    <li class="toc-h1"><a href="#sec7">7. 实验总结与反思</a></li>
+    <li class="toc-h1"><a href="#sec8">8. 工具与 LLM 声明</a></li>
+  </ul>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+<h1 id="sec1">1. 实验背景与目的</h1>
+
+<p>信息抽取（Information Extraction, IE）是从非结构化文本中自动提取结构化信息的核心 NLP 任务。本次实验围绕三大子任务展开：</p>
+<ul>
+  <li><strong>命名实体识别（NER）</strong>：识别人物、组织、地点等实体边界；</li>
+  <li><strong>关系抽取（RE）</strong>：判断实体对之间的语义关系；</li>
+  <li><strong>知识图谱可视化（KG）</strong>：将抽取结果以图结构直观呈现。</li>
+</ul>
+
+<p>实验的核心目的是通过动手搭建一个完整的 Web 系统，直观理解 BIO 标注体系、关系三元组的抽取逻辑，以及“线性文本 → 网状知识结构”的转化过程。</p>
+
+<h1 id="sec2">2. 系统架构与技术栈</h1>
+
+<p>本系统采用前后端分离架构，前端负责交互与可视化，后端（Mock 引擎）负责信息抽取逻辑。主要技术选型如下：</p>
+
+<table>
+  <caption data-label="表 1">系统技术栈</caption>
+  <thead>
+    <tr><th>层级</th><th>技术/库</th><th>用途</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>前端框架</td><td>React 19 + TypeScript</td><td>组件化 UI 开发</td></tr>
+    <tr><td>样式系统</td><td>Tailwind CSS 3.4</td><td>原子化 CSS 快速布局</td></tr>
+    <tr><td>UI 组件</td><td>shadcn/ui</td><td>表格、卡片、复选框等基础组件</td></tr>
+    <tr><td>图谱可视化</td><td>vis-network</td><td>力导向图渲染与交互</td></tr>
+    <tr><td>后端逻辑（演示）</td><td>JavaScript Mock 引擎</td><td>实体识别与关系抽取规则</td></tr>
+    <tr><td>核心算法（Python）</td><td>spaCy + networkx + matplotlib</td><td>NLP 抽取与离线图谱构建</td></tr>
+  </tbody>
+</table>
+
+<div class="info-box">
+  <div class="info-box-title">Vibe Coding 模式说明</div>
+  <p>本实验采用 Vibe Coding 模式，即借助 AI 辅助编程工具（Kimi）通过自然语言 Prompt 驱动代码生成。学生在理解原理的基础上，对 AI 生成的代码进行审阅、调试与优化，从而加速原型开发。</p>
+</div>
+
+<h1 id="sec3">3. 模块一：命名实体识别与 BIO 标注</h1>
+
+<h2 id="sec3-1">3.1 功能说明</h2>
+
+<p>模块一提供多行文本输入域，支持中英文语料。系统通过 Mock 引擎（内置常见中英文实体词典）识别文本中的命名实体，并以不同背景色高亮展示。关键交互功能为“查看底层 BIO 标注”复选框：勾选后，高亮文本切换为 BIO 纯文本序列展示。</p>
+
+<p>BIO 标注体系定义如下：</p>
+<ul>
+  <li><strong>B-X</strong>（Begin）：实体片段的起始 token；</li>
+  <li><strong>I-X</strong>（Inside）：实体片段内部的后续 token；</li>
+  <li><strong>O</strong>（Outside）：不属于任何实体。</li>
+</ul>
+
+<h2 id="sec3-2">3.2 实验截图与观察</h2>
+
+<p>输入英文样例文本：<em>"Steve Jobs founded Apple in California. He served as CEO and led the development of iPhone and iPad. Tim Cook later became his successor..."</em>，点击“开始抽取”后，系统识别出 7 个实体：</p>
+
+<figure id="fig-1">
+  <img src="screenshot_ner.png" alt="NER 高亮结果">
+  <figcaption data-label="图 1">模块一 NER 高亮展示（未勾选 BIO 模式）</figcaption>
+</figure>
+
+<p>图 1 中，不同颜色的背景高亮直观地区分了四类实体：人物（蓝色，PER）、组织（绿色，ORG）、地点（黄色，LOC）、其他（紫色，MISC）。下方表格列出了每个实体的文本、类型及字符级起止位置，便于精确定位。</p>
+
+<figure id="fig-2">
+  <img src="screenshot_bio.png" alt="BIO 标注序列">
+  <figcaption data-label="图 2">勾选“查看底层 BIO 标注”后的 BIO 序列展示</figcaption>
+</figure>
+
+<p>图 2 展示了 BIO 序列的底层形态。以 <code>Steve Jobs</code> 为例：</p>
+<pre>Steve  B-PER
+Jobs   I-PER
+founded    O</pre>
+
+<p>可以清晰观察到：<code>B-PER</code> 标记实体起始词 <code>Steve</code>，<code>I-PER</code> 标记实体内部词 <code>Jobs</code>，而 <code>O</code> 标记非实体词 <code>founded</code>。这种标注方式使得模型能够准确判断多词实体的边界——如果没有 <code>B</code> 和 <code>I</code> 的区分，模型将无法区分“相邻的同类型实体”与“一个较长的实体”。</p>
+
+<h2 id="sec3-3">3.3 嵌套实体思考</h2>
+
+<p>在真实语料中，嵌套实体十分常见。例如 <em>"University of California, Los Angeles"</em> 中，<code>Los Angeles</code> 本身是一个地点实体，同时又是更大组织实体的一部分。</p>
+
+<p>简单的单层 BIO 标注面临以下挑战：</p>
+<ul>
+  <li><strong>标注冲突</strong>：一个 token 只能拥有一个标签，无法同时表达“属于外层组织”和“属于内层地点”两层语义；</li>
+  <li><strong>边界模糊</strong>：若采用 BIOES 扩展体系（加入 E-End 和 S-Single），虽然能更好处理单字实体，但仍无法解决嵌套问题；</li>
+  <li><strong>序列解码困难</strong>：标准 CRF 或 BiLSTM-CRF 解码器输出的是扁平标签序列，难以直接映射到嵌套结构。</li>
+</ul>
+
+<p>业界解决方案包括：基于超图（Hypergraph）的联合标注、span-based 枚举所有可能片段后分类、以及近年来基于预训练语言模型的指针网络（Pointer Network）方法。本次实验的 Mock 引擎采用“保留较长实体”的启发式去重策略，作为对嵌套问题的简化处理。</p>
+
+<h1 id="sec4">4. 模块二：实体关系抽取</h1>
+
+<h2 id="sec4-1">4.1 功能说明</h2>
+
+<p>在实体识别的基础上，模块二抽取实体对之间的语义关系。系统维护一组关系规则（如 <code>founded → FOUNDER_OF</code>、<code>located → HEADQUARTERED_IN</code>），通过检测实体间文本是否包含特定关键词来判定关系类型。抽取结果以表格形式展示主体（Subject）、关系词（Predicate）、客体（Object）及其类型。</p>
+
+<h2 id="sec4-2">4.2 实验截图与观察</h2>
+
+<figure id="fig-3">
+  <img src="screenshot_relations.png" alt="关系抽取表格">
+  <figcaption data-label="图 3">模块二关系抽取结果表格</figcaption>
+</figure>
+
+<p>图 3 展示了从英文样例中抽取到的 7 条关系三元组。以第 1 行为例：<code>(Steve Jobs, FOUNDER_OF, Apple)</code> 表示人物实体 Steve Jobs 与组织实体 Apple 之间存在“创始人”关系。</p>
+
+<p>观察发现：</p>
+<ul>
+  <li>关系抽取本质上是在图结构中为两个实体节点之间预测是否存在特定语义类型的<strong>边</strong>；</li>
+  <li>对于包含从句或指代词（如 <code>He</code>）的复杂句子，基于关键词的规则方法可能产生噪声关系（如将 Tim Cook 也标记为 Apple 的“创始人”），这揭示了规则方法的局限性；</li>
+  <li>实际生产环境中，需要结合共指消解（Coreference Resolution）和深度学习关系分类模型（如 BERT  fine-tuned on SemEval-2010 Task 8）来提升准确率。</li>
+</ul>
+
+<h1 id="sec5">5. 模块三：知识图谱交互可视化</h1>
+
+<h2 id="sec5-1">5.1 功能说明</h2>
+
+<p>模块三将模块一和模块二的结果转化为图数据：实体作为节点（nodes），关系作为有向边（edges）。使用 vis-network 库进行力导向布局渲染，支持鼠标拖拽节点、滚轮缩放、悬停查看详情等交互操作。节点颜色和大小根据实体类型区分，边带有箭头方向并显示关系标签。</p>
+
+<h2 id="sec5-2">5.2 实验截图与观察</h2>
+
+<figure id="fig-4">
+  <img src="screenshot_knowledge_graph.png" alt="英文知识图谱">
+  <figcaption data-label="图 4">模块三英文文本的知识图谱可视化</figcaption>
+</figure>
+
+<p>图 4 直观展示了“线性文本 → 网状结构”的转化效果。中心节点 <code>Apple</code>（绿色，ORG）通过多条有向边与周围节点关联：Steve Jobs（蓝色，PER）指向 Apple 的 FOUNDER_OF 边与 CEO_OF 边；Apple 指向 California（黄色，LOC）的 HEADQUARTERED_IN 边；iPhone 与 iPad（紫色，MISC）作为产品节点通过 PRODUCED 边与 Apple 相连。</p>
+
+<p>中文文本的抽取与可视化结果如下：</p>
+
+<figure id="fig-5">
+  <img src="screenshot_chinese.png" alt="中文 NER 结果">
+  <figcaption data-label="图 5">中文样例的 NER 与关系抽取结果</figcaption>
+</figure>
+
+<figure id="fig-6">
+  <img src="screenshot_chinese_graph.png" alt="中文知识图谱">
+  <figcaption data-label="图 6">中文文本的知识图谱可视化</figcaption>
+</figure>
+
+<p>图 6 展示了马云（蓝色，PER）作为中心节点，与阿里巴巴、百度、腾讯（绿色，ORG）之间的 CEO_OF 与 FOUNDER_OF 关系，以及人工智能、云计算（紫色，MISC）等产品概念节点。对比图 4 与图 6 可见，系统对中英文均具备良好的可视化支持。</p>
+
+<h1 id="sec6">6. 核心 Python 代码说明</h1>
+
+<p>除前端 Web 系统外，实验还提供了一套完整的 Python 信息抽取代码（<code>ie_knowledge_graph.py</code>），用于离线处理与算法理解。代码包含以下核心类：</p>
+
+<table>
+  <caption data-label="表 2">Python 核心类说明</caption>
+  <thead>
+    <tr><th>类名</th><th>职责</th><th>关键方法</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>NERExtractor</code></td><td>命名实体识别</td><td><code>extract_entities()</code>, <code>generate_bio()</code></td></tr>
+    <tr><td><code>RelationExtractor</code></td><td>关系抽取</td><td><code>extract_relations()</code></td></tr>
+    <tr><td><code>KnowledgeGraphBuilder</code></td><td>图谱构建与可视化</td><td><code>build()</code>, <code>visualize()</code></td></tr>
+    <tr><td><code>InformationExtractionPipeline</code></td><td>流水线编排</td><td><code>process()</code>, <code>print_summary()</code></td></tr>
+  </tbody>
+</table>
+
+<p>代码设计遵循模块化原则，支持 spaCy 模型接入（若已安装 <code>zh_core_web_sm</code> 或 <code>en_core_web_sm</code>），并内置基于规则的 Mock 引擎作为降级方案。使用 <code>networkx.DiGraph</code> 构建有向图，通过 <code>matplotlib</code> 与 <code>spring_layout</code> 实现离线图谱可视化。</p>
+
+<h1 id="sec7">7. 实验总结与反思</h1>
+
+<p>通过本次 Vibe 实验，完成了以下学习目标：</p>
+<ul>
+  <li><strong>理解了 BIO 标注的本质</strong>：B/I 标签不仅是装饰，更是序列模型定位实体边界的核心信号；</li>
+  <li><strong>体会了关系抽取的图视角</strong>：每个关系三元组都是知识图谱中的一条有向边；</li>
+  <li><strong>实践了完整抽取链路</strong>：从原始文本 → 实体 → BIO → 关系 → 图谱的全流程打通；</li>
+  <li><strong>认识了嵌套实体的挑战</strong>：单层 BIO 对嵌套结构的表达能力有限，需要更复杂的标注体系。</li>
+</ul>
+
+<p>系统的不足之处及改进方向：</p>
+<ul>
+  <li>当前 Mock 引擎依赖预置词典，泛化能力弱。未来可接入 spaCy / Stanza / 大模型 API 进行真实 NER；</li>
+  <li>关系抽取采用关键词规则，易产生伪关系。可引入 BERT 关系分类器提升精度；</li>
+  <li>图谱布局在节点较多时可能拥挤，可探索分层布局（Hierarchical Layout）或社区发现聚类。</li>
+</ul>
+
+<h1 id="sec8">8. 工具与 LLM 声明</h1>
+
+<table>
+  <caption data-label="表 3">实验工具与 LLM 声明</caption>
+  <thead>
+    <tr><th>类别</th><th>名称</th><th>用途</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>前端框架</td><td>React 19 + TypeScript + Vite</td><td>Web 应用构建</td></tr>
+    <tr><td>样式/UI</td><td>Tailwind CSS + shadcn/ui</td><td>界面样式与组件</td></tr>
+    <tr><td>可视化库</td><td>vis-network</td><td>力导向知识图谱渲染</td></tr>
+    <tr><td>Python 库</td><td>spaCy (可选) / networkx / matplotlib</td><td>离线抽取与图谱可视化</td></tr>
+    <tr><td>AI 辅助工具</td><td>Kimi (Moonshot AI)</td><td>Vibe Coding 代码生成、调试与文档撰写</td></tr>
+  </tbody>
+</table>
+
+<p>本实验报告及 Web 系统的所有代码均在 Kimi 辅助下完成，学生负责对生成代码进行逻辑审阅、边界情况修正以及交互细节优化。</p>
+
+</div>
+
+</body>
+</html>
